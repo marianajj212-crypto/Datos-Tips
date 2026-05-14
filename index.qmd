@@ -1,0 +1,101 @@
+---
+title: "Análisis de Datos: Conjunto de Datos Tips"
+author: "Mariana Jiménez"
+format: html
+execute: 
+  echo: false
+---
+
+
+## 1. Descripción de los datos
+
+**Nombre del conjunto de datos:** Tips (Propinas).
+
+**Fuente:** Este conjunto de datos fue recolectado originalmente por Bryant & Smith en 1995 y es un clásico en la biblioteca `ggplot2` de R. Para más información en [este enlace](https://rdrr.io/cran/reshape2/man/tips.html).
+
+**Descripción breve:** El conjunto de datos registra la propina que el personal de un restaurante recibió durante un periodo. Incluye variables como el costo de la cuenta, el día de la semana y si los clientes eran fumadores.
+
+**Dimensiones:**
+- **Filas:** 244
+- **Columnas:** 7
+
+```{r}
+#|message: false
+#|warning: false
+#|results: false
+#|echo: false
+#|code-fold: false
+
+library(tidyverse)
+library(DT)
+library(plotly)
+
+# Carga del archivo CSV
+
+
+datos_tips <- read_csv ("tips.csv")
+names(datos_tips)
+dim(datos_tips)
+
+```
+
+
+```{r}
+DT::datatable( datos_tips,
+  options = list(
+    pageLength = 5,
+    searching = TRUE,
+    ordering = TRUE
+  ),
+  caption = "Tabla interactiva del dataset Tips"
+)
+```
+
+#grafico de dispersion
+```{r}
+grafico_dispersion <- ggplot(datos_tips, aes(x = total_bill, y = tip, color = sex)) +
+  geom_point(alpha = 0.7) +
+  labs(title = "Relación entre Cuenta Total y Propina",
+       x = "Total de la Cuenta ($)",
+       y = "Propina ($)",
+       color = "Género") +
+  theme_minimal() +
+  scale_color_manual(values = c("Female" = "#e41a1c", "Male" = "#377eb8"))
+
+ggplotly(grafico_dispersion)
+```
+
+# Gráfico de barras interactivo
+```{r}
+grafico_caja <- ggplot(datos_tips, aes(x = day, y = tip, fill = day)) +
+  geom_boxplot() +
+  labs(title = "Distribución de Propinas por Día de la Semana",
+       x = "Día",
+       y = "Propina ($)") +
+  theme_classic() +
+  scale_fill_brewer(palette = "Set3")
+
+ggplotly(grafico_caja)
+```
+# Operación dplyr: Agrupación y resumen
+```{r}
+resumen_fumadores <- datos_tips %>%
+  group_by(smoker) %>%
+  summarize(promedio_propina = mean(tip))
+```
+# Gráfico de barras interactivo
+```{r}
+grafico_barras <- ggplot(resumen_fumadores, aes(x = smoker, y = promedio_propina, fill = smoker)) +
+  geom_col() +
+  labs(title = "Promedio de Propina: Fumadores vs No Fumadores",
+       x = "¿Es fumador?",
+       y = "Propina Promedio ($)") +
+  scale_fill_manual(values = c("Yes" = "#ff7f00", "No" = "#4daf4a")) +
+  theme_light()
+
+ggplotly(grafico_barras)
+```
+
+
+
+
